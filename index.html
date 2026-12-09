@@ -213,7 +213,7 @@ const loadPT=()=>load('pt.json').then(d=>{PT=d});
 const LEX={};
 function lexFor(b){const n=isOT(b)?'hlx':'glx';if(!LEX[n])load(n+'.json').then(d=>{LEX[n]=d;if(state.sel)renderPanel()}).catch(()=>{});return LEX[n]}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let opts={en:true,ko:true,cant:false,fs:1};
+let opts={en:true,ko:true,koVer:'krv',cant:false,fs:1};
 try{Object.assign(opts,JSON.parse(localStorage.getItem('ob-opts')||'{}'))}catch(e){}
 const saveOpts=()=>{try{localStorage.setItem('ob-opts',JSON.stringify(opts))}catch(e){}};
 const heb=t=>opts.cant?t:t.replace(/[\u0591-\u05AF\u05C0\u05C3\u05C6]/g,m=>m==='\u05C3'?'׃':'').replace(/\u05BD/g,'');
@@ -233,6 +233,20 @@ function loadL(name){
   return lcache[name];
 }
 const lxxReady=('caches' in window?loadL('meta.json').then(m=>{LXXM=m;CAND=null;applyLxxBtn()}).catch(()=>{}):Promise.resolve());
+// ----- 개역개정(개인 자료): 공개 사이트에는 없고, 이 기기의 'nkrv-private' 저장소에만 있음
+const NKRV_CACHE='nkrv-private';let NKRVM=null;const ncache={};
+const nkrvURL=n=>new URL('nkrv/'+n,location.href).href;
+function loadN(name){
+  if(!ncache[name])ncache[name]=caches.open(NKRV_CACHE).then(c=>c.match(nkrvURL(name))).then(r=>{if(!r)throw new Error('no nkrv');return r.json()})
+    .catch(e=>{delete ncache[name];throw e});
+  return ncache[name];
+}
+const nkrvReady=('caches' in window?loadN('meta.json').then(m=>{NKRVM=m;applyKoBtn()}).catch(()=>{}):Promise.resolve());
+function loadKo(b){
+  const f=String(b).padStart(2,'0')+'.json';
+  if(opts.koVer==='nkrv'&&NKRVM)return loadN(f).catch(()=>load('krv/'+f));
+  return load('krv/'+f);
+}
 const corp=(b=state.b)=>!isOT(b)?'nt':(opts.lxx&&LXXM)?'lxx':'ot';
 function chaps(b){if(corp(b)==='lxx'&&LXXM.chaps[b])return LXXM.chaps[b];return Array.from({length:CHAP[b-1]},(_,i)=>i+1)}
 const erOf=(v,c)=>v[1]===0?[[c,parseInt(v[0])]]:v[1];  // 70인경 절 -> 영어·한국어 [장, 절] 목록
@@ -247,7 +261,8 @@ function applyLxxBtn(){const t=$('tgLx');if(!t)return;t.hidden=!(LXXM&&isOT(stat
 async function go(b,c,focus){
   b=Math.max(1,Math.min(66,b));
   if(isOT(b)&&opts.lxx)await lxxReady;
-  const cp=corp(b),name=bookFile(b),kname='krv/'+name.slice(6);
+  if(opts.ko&&opts.koVer==='nkrv')await nkrvReady;
+  const cp=corp(b),name=bookFile(b);
   let lbk=null;
   if(cp==='lxx'){
     try{lbk=await loadL('books/'+name.slice(6))}catch(e){LXXM=null;applyLxxBtn();return go(b,c,focus)}
@@ -265,7 +280,7 @@ async function go(b,c,focus){
   const key=cp+name;
   if(!state.loaded?.[key])text.innerHTML=`<div class="status">${BOOKS[b-1]}${lx} 본문을 불러오는 중입니다…</div>`;
   lexFor(cp==='lxx'?40:b);
-  const kp=opts.ko?load(kname).catch(()=>null):Promise.resolve(null);
+  const kp=opts.ko?loadKo(b).catch(()=>null):Promise.resolve(null);
   const ep=cp==='lxx'?load(name).then(bsbIndex).catch(()=>null):Promise.resolve(null);
   let bk;
   try{[bk]=await Promise.all([lbk||load(name),PT.length?0:loadPT()]);(state.loaded??={})[key]=1}catch(e){
@@ -547,12 +562,31 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
   if(e.key==='Escape'){if($('search').classList.contains('open'))closeSearch();else if($('picker').classList.contains('open'))closePicker();else closePanel()}});
 $('prev').onclick=()=>step(-1);$('nextb').onclick=()=>step(1);
 const tg=$('tgEn'),tk=$('tgKo');
-function applyOpts(){tg.setAttribute('aria-pressed',opts.en);document.body.classList.toggle('hide-en',!opts.en);tk.setAttribute('aria-pressed',opts.ko);
+function applyKoBtn(){
+  if(!tk)return;
+  if(NKRVM){
+    const ver=opts.koVer==='nkrv'?'개역개정':'개역한글';
+    tk.textContent=opts.ko?ver:'한국어';
+    tk.setAttribute('aria-pressed',opts.ko);
+    tk.setAttribute('aria-label',opts.ko?`한국어 성경 (${ver} 표시 중, 누르면 전환)`:'한국어 성경 숨김 (누르면 개역개정 표시)');
+  }else{
+    tk.textContent='한국어';
+    tk.setAttribute('aria-pressed',opts.ko);
+    tk.removeAttribute('aria-label');
+  }
+}
+function applyOpts(){tg.setAttribute('aria-pressed',opts.en);document.body.classList.toggle('hide-en',!opts.en);applyKoBtn();
   document.documentElement.style.setProperty('--fs',opts.fs)}
 tg.onclick=()=>{opts.en=!opts.en;saveOpts();applyOpts()};
-tk.onclick=async()=>{opts.ko=!opts.ko;saveOpts();applyOpts();if(!state.ch)return;
-  if(opts.ko&&!state.ko){try{state.ko=await load('krv/'+bookFile(state.b).slice(6))}catch(e){}}
-  const y=scrollY,sel=state.sel;closePanel();render();scrollTo(0,y)};
+tk.onclick=async()=>{
+  if(NKRVM){
+    if(!opts.ko){opts.ko=true;opts.koVer='nkrv'}
+    else if(opts.koVer==='nkrv'){opts.koVer='krv'}
+    else{opts.ko=false}
+  }else{opts.ko=!opts.ko}
+  saveOpts();applyOpts();if(!state.ch)return;
+  if(opts.ko){try{state.ko=await loadKo(state.b)}catch(e){state.ko=null}}
+  const y=scrollY;closePanel();render();scrollTo(0,y)};
 applyOpts();
 $('tgLx').onclick=()=>{const b=state.b;
   if(opts.lxx){// 70인경 -> 히브리어: 지금 장의 절이 해당하는 영어 장으로
@@ -574,6 +608,7 @@ function drawPicker(){
     <span style="width:12px"></span>히브리어 강세 부호 <button class="toggle" data-pk="cant" aria-pressed="${opts.cant}">${opts.cant?'표시':'숨김'}</button></div>`;
   h+=`<div class="opts off"><div class="offtxt"><b>인터넷 없이 보기</b><span id="offst">저장 상태를 확인하는 중…</span></div><button class="pill" data-pk="dl" id="dlbtn" hidden>전체 저장 (약 20MB)</button>${installEvt?'<button class="pill" data-pk="install">앱으로 설치</button>':''}</div>`;
   if('caches' in window)h+=`<div class="opts off"><div class="offtxt"><b>70인경 (랄프스판 · 이 기기 전용)</b><span id="lxst">${LXXM?'이 기기에 저장되어 있습니다. 구약을 볼 때 위쪽 <b style="display:inline">LXX</b> 단추로 히브리어와 70인경을 바꿀 수 있습니다.':'자료 파일(원어성경_70인경.json.gz)을 불러오면 구약을 70인경으로도 볼 수 있습니다.'}</span>${LXXM?`<span style="display:block;font-size:.75rem;margin-top:6px">${esc(LXXM.credit||'')}</span>`:''}</div><button class="pill" data-pk="lxin">${LXXM?'다시 불러오기':'70인경 자료 불러오기'}</button>${LXXM?'<button class="pill" data-pk="lxdel">지우기</button>':''}<input type="file" id="lxfile" hidden></div>`;
+  if('caches' in window)h+=`<div class="opts off"><div class="offtxt"><b>한국어 성경 · 개역개정 (이 기기 전용)</b><span id="nkst">${NKRVM?`이 기기에 저장되어 있습니다 (${NKRVM.books}권 · ${NKRVM.verses.toLocaleString()}절). 위쪽 단추로 <b style="display:inline">개역개정 ↔ 개역한글 ↔ 숨김</b>을 전환할 수 있습니다.`:'보유하신 개역개정 JSON 파일을 불러오면 이 기기에만 저장되며, 개역한글과 전환해서 볼 수 있습니다.'}</span></div><button class="pill" data-pk="nkrvin">${NKRVM?'다시 불러오기':'개역개정 JSON 불러오기'}</button>${NKRVM?'<button class="pill" data-pk="nkrvdel">지우기</button>':''}<input type="file" id="nkrvfile" accept=".json,.gz,application/json" hidden></div>`;
   $('pk').innerHTML=h;offStatus();
 }
 // ----- 오프라인 저장 (서비스 워커가 data-v* 캐시에 보관)
@@ -630,12 +665,91 @@ async function importLXX(file){
     const e=$('lxst');if(e)e.textContent='70인경 자료를 저장했습니다. 구약을 볼 때 위쪽 LXX 단추를 눌러 보세요.';
   }catch(e){st('이 파일은 70인경 자료 파일이 아니거나 읽을 수 없습니다. 원어성경_70인경.json.gz 파일을 골라 주세요.')}
 }
+// ----- 개역개정 JSON 불러오기: 여러 흔한 성경 JSON 형식을 자동 인식해 이 기기에만 저장
+function resetNKRV(){for(const k in ncache)delete ncache[k];applyKoBtn()}
+const BK_ALIAS={애가:25,아가서:22,삼1:9,사무엘1:9,삼2:10,사무엘2:10,왕1:11,열왕기1:11,왕2:12,열왕기2:12,대1:13,역대1:13,대2:14,역대2:14,
+  고1:46,고린도1:46,고린도1서:46,고2:47,고린도2:47,고린도2서:47,살1:52,데살로니가1:52,데살로니가1서:52,살2:53,데살로니가2:53,데살로니가2서:53,
+  딤1:54,디모데1:54,디모데1서:54,딤2:55,디모데2:55,디모데2서:55,벧1:60,베드로1:60,베드로1서:60,벧2:61,베드로2:61,베드로2서:61,
+  요1:62,요한1:62,요한1서:62,요2:63,요한2:63,요한2서:63,요3:64,요한3:64,요한3서:64,
+  gn:1,ex:2,lv:3,nm:4,dt:5,js:6,jg:7,judg:7,rt:8,ps:19,pr:20,prov:20,ec:21,eccl:21,so:22,song:22,ss:22,is:23,jr:24,lm:25,ez:26,ezek:26,dn:27,
+  ho:28,jl:29,am:30,ob:31,mt:40,matt:40,mk:41,mark:41,lk:42,luke:42,jn:43,john:43,ac:44,rm:45,ga:48,ep:49,ph:50,phil:50,cl:51,tt:56,pm:57,phlm:57,hb:58,jm:59,jd:65,rv:66,re:66};
+function resolveBook(raw){
+  if(typeof raw==='number')return raw>=1&&raw<=66?raw:0;
+  const s=String(raw||'').trim();if(!s)return 0;
+  if(/^\d+$/.test(s)){const n=+s;return n>=1&&n<=66?n:0}
+  const k=s.toLowerCase().replace(/[\s.]/g,'');
+  return BK_ALIAS[k]||bookOf(s);
+}
+const cleanVerse=t=>String(t||'').replace(/<\/?(?:br|i|b|em|strong|span|sup|sub|p|div|font|s)\b[^>]*>/gi,' ').replace(/\s+/g,' ').trim();
+function parseBibleJSON(d){
+  if(d&&!Array.isArray(d)&&typeof d==='object'){
+    if(d.books&&typeof d.books==='object')d=d.books;
+    else if(d.bible&&typeof d.bible==='object')d=d.bible;
+    else if(d.data&&typeof d.data==='object')d=d.data;
+  }
+  const out={};let verses=0;
+  const put=(b,c,v,t)=>{if(b<1||b>66)return;const cs=String(parseInt(c,10)),vs=String(parseInt(v,10));if(!cs||cs==='NaN'||!vs||vs==='NaN')return;
+    const tx=cleanVerse(t);if(!tx)return;((out[b]??={})[cs]??={})[vs]=tx;verses++};
+  const addChaps=(b,chObj)=>{
+    if(Array.isArray(chObj)){chObj.forEach((vs,ci)=>{
+      if(Array.isArray(vs))vs.forEach((t,vi)=>put(b,ci+1,vi+1,t));
+      else if(vs&&typeof vs==='object')for(const vk in vs)put(b,ci+1,vk,vs[vk]);
+    })}else if(chObj&&typeof chObj==='object'){for(const ck in chObj){
+      const vs=chObj[ck];
+      if(Array.isArray(vs))vs.forEach((t,vi)=>put(b,ck,vi+1,t));
+      else if(vs&&typeof vs==='object')for(const vk in vs)put(b,ck,vk,vs[vk]);
+    }}
+  };
+  if(Array.isArray(d)){
+    if(d.length&&d[0]&&typeof d[0]==='object'&&Array.isArray(d[0].chapters)){
+      d.forEach((bk,i)=>{const b=resolveBook(bk.book??bk.id??bk.abbrev??bk.name)||(d.length===66?i+1:0);addChaps(b,bk.chapters)});
+    }else{
+      for(const x of d){if(!x||typeof x!=='object')continue;
+        const b=resolveBook(x.book??x.book_id??x.book_number??x.book_name??x.b);
+        put(b,x.chapter??x.c,x.verse??x.v,x.text??x.content??x.verse_text??x.t)}
+    }
+  }else if(d&&typeof d==='object'){
+    for(const k in d){
+      const val=d[k];
+      if(typeof val==='string'){
+        let m=k.match(/^(\d{1,2})[:.\-_](\d{1,3})[:.\-_](\d{1,3})$/);
+        if(m){put(+m[1],+m[2],+m[3],val);continue}
+        m=k.match(/^(.+?)\s*(\d{1,3})\s*[:：.]\s*(\d{1,3})$/);
+        if(m){put(resolveBook(m[1]),+m[2],+m[3],val);continue}
+      }else if(val&&typeof val==='object'){
+        const b=resolveBook(k);if(b)addChaps(b,val);
+      }
+    }
+  }
+  const books=Object.keys(out).length;
+  if(verses<100||books<1)throw new Error('format');
+  return {out,books,verses};
+}
+async function importNKRV(file){
+  const st=m=>{const e=$('nkst');if(e)e.textContent=m};
+  try{st('파일을 읽는 중…');
+    const u=new Uint8Array(await file.arrayBuffer());let txt;
+    if(u[0]===0x1f&&u[1]===0x8b)txt=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    else txt=new TextDecoder().decode(u);
+    const d=JSON.parse(txt.replace(/^\uFEFF/,''));
+    const {out,books,verses}=parseBibleJSON(d);
+    st(`저장하는 중… (${books}권 · ${verses.toLocaleString()}절)`);
+    try{if(navigator.storage?.persist)await navigator.storage.persist()}catch(e){}
+    await caches.delete(NKRV_CACHE);const c=await caches.open(NKRV_CACHE);
+    const put=(n,o)=>c.put(nkrvURL(n),new Response(JSON.stringify(o),{headers:{'Content-Type':'application/json'}}));
+    for(const b in out)await put(String(b).padStart(2,'0')+'.json',out[b]);
+    const meta={ver:1,name:'개역개정',books,verses};await put('meta.json',meta);
+    NKRVM=meta;opts.ko=true;opts.koVer='nkrv';saveOpts();resetNKRV();drawPicker();
+    if(state.ch){try{state.ko=await loadKo(state.b)}catch(e){}render()}
+    const e=$('nkst');if(e)e.textContent=`개역개정을 저장했습니다 (${books}권 · ${verses.toLocaleString()}절). 위쪽 단추로 개역개정과 개역한글을 바로 전환할 수 있습니다.`;
+  }catch(e){st('성경 JSON 형식을 인식하지 못했습니다. 절 목록 배열, "창1:1":"본문" 형식, 또는 책/장/절 중첩 JSON 파일을 골라 주세요.')}
+}
 // 책 선택 화면의 "구절로 바로 가기"
 function pkRefGo(){const r=parseRef($('pkref')?.value||'');if(!r)return false;closePicker();go(r.b,r.c,{v:r.v});return true}
 $('pk').addEventListener('input',e=>{if(e.target.id!=='pkref')return;const r=parseRef(e.target.value),el=$('pkgo');
   el.innerHTML=r?`<button class="gotoref" data-pk="refgo">→ ${BOOKS[r.b-1]} ${r.c}${r.b===19?'편':'장'}${r.v?' '+r.v+'절':''} 열기</button>`:(e.target.value.trim()?'<div class="hint" style="margin:-6px 0 12px">책 이름과 장(절)을 함께 써 주세요. 예: 사 1:2, 이사야 1장 2절</div>':'')});
 $('pk').addEventListener('keydown',e=>{if(e.target.id==='pkref'&&e.key==='Enter'){e.preventDefault();pkRefGo()}});
-$('pk').addEventListener('change',e=>{if(e.target.id==='lxfile'&&e.target.files[0])importLXX(e.target.files[0])});
+$('pk').addEventListener('change',e=>{if(e.target.id==='lxfile'&&e.target.files[0])importLXX(e.target.files[0]);else if(e.target.id==='nkrvfile'&&e.target.files[0])importNKRV(e.target.files[0])});
 // 폴드를 접거나 펼쳐 화면 폭이 바뀌면 패널 배치를 다시 맞춤
 matchMedia(WIDE).addEventListener('change',e=>{if(e.matches)document.body.classList.remove('sheet');else if(state.sel)openPanel()});
 $('title').onclick=()=>openPicker();$('chap').onclick=()=>openPicker(true);$('sbtn').onclick=()=>openSearch();
@@ -648,6 +762,9 @@ $('pk').addEventListener('click',e=>{const t=e.target;
   if(a==='lxin')return $('lxfile').click();
   if(a==='lxdel'){if(!confirm('이 기기에서 70인경 자료를 지울까요? 자료 파일이 있으면 언제든 다시 불러올 수 있습니다.'))return;
     caches.delete(LXX_CACHE).then(()=>{LXXM=null;resetLXX();drawPicker();if(isOT(state.b)&&state.cp==='lxx')go(state.b,state.c)});return}
+  if(a==='nkrvin')return $('nkrvfile').click();
+  if(a==='nkrvdel'){if(!confirm('이 기기에서 개역개정 자료를 지울까요? JSON 파일이 있으면 언제든 다시 불러올 수 있습니다.'))return;
+    caches.delete(NKRV_CACHE).then(async()=>{NKRVM=null;opts.koVer='krv';saveOpts();resetNKRV();drawPicker();if(state.ch&&opts.ko){try{state.ko=await loadKo(state.b)}catch(e){}render()}});return}
   if(a==='fs-'||a==='fs+'){opts.fs=Math.round(Math.min(1.5,Math.max(0.8,opts.fs+(a==='fs+'?0.1:-0.1)))*10)/10;saveOpts();applyOpts();return drawPicker()}
   if(a==='install'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;drawPicker()});return}
   if(a==='cant'){opts.cant=!opts.cant;saveOpts();drawPicker();if(state.ch&&isOT(state.b)){closePanel();render()}return}
@@ -827,7 +944,8 @@ async function fillHits(){
   el.innerHTML='<div class="hint">구절을 불러오는 중…</div>';
   const books=[...new Set(page.map(x=>x[0]))];const BK={},KO={};
   const lxm=R.t==='lxx';
-  try{await Promise.all(books.map(async b=>{BK[b]=await (lxm?loadL('books/'+bookFile(b).slice(6)):load(bookFile(b)));if(opts.ko)KO[b]=await load('krv/'+bookFile(b).slice(6)).catch(()=>null)}))}
+  if(opts.ko&&opts.koVer==='nkrv')await nkrvReady;
+  try{await Promise.all(books.map(async b=>{BK[b]=await (lxm?loadL('books/'+bookFile(b).slice(6)):load(bookFile(b)));if(opts.ko)KO[b]=await loadKo(b).catch(()=>null)}))}
   catch(e){if(R.tok===tok)el.innerHTML='<div class="hint">구절을 불러오지 못했습니다. 인터넷 연결을 확인하거나, 미리 "전체 저장"을 해 두세요.</div>';return}
   if(R.tok!==tok||S.res!==R)return;
   const ot=R.t==='ot';
