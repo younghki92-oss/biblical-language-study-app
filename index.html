@@ -17,14 +17,15 @@
 <style>
 :root{
   --paper:#F6F7F4; --sheet:#FFFFFF; --ink:#1C2230; --muted:#677086; --lapis:#2C4A9A; --wash:#DFE6F7; --wash2:#EEF2FB; --line:#DADDE4;
+  --hl-y:#FEF3B8; --hl-g:#D9F3DF; --hl-b:#DCEBFE; --hl-p:#FCE0EA;
   --serif:"Gentium Book Plus","Gentium Plus","Times New Roman",serif;
   --heb:"Noto Serif Hebrew","SBL Hebrew","Times New Roman",serif;
   --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --fs:1;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#12151B;--sheet:#1A1E26;--ink:#E4E7EE;--muted:#949CB0;--lapis:#97B0F2;--wash:#2A3858;--wash2:#1F2840;--line:#2C313D;}}
-:root[data-theme="dark"]{--paper:#12151B;--sheet:#1A1E26;--ink:#E4E7EE;--muted:#949CB0;--lapis:#97B0F2;--wash:#2A3858;--wash2:#1F2840;--line:#2C313D;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#12151B;--sheet:#1A1E26;--ink:#E4E7EE;--muted:#949CB0;--lapis:#97B0F2;--wash:#2A3858;--wash2:#1F2840;--line:#2C313D;--hl-y:rgba(245,208,76,.22);--hl-g:rgba(82,201,126,.20);--hl-b:rgba(104,166,255,.22);--hl-p:rgba(244,124,170,.22);}}
+:root[data-theme="dark"]{--paper:#12151B;--sheet:#1A1E26;--ink:#E4E7EE;--muted:#949CB0;--lapis:#97B0F2;--wash:#2A3858;--wash2:#1F2840;--line:#2C313D;--hl-y:rgba(245,208,76,.22);--hl-g:rgba(82,201,126,.20);--hl-b:rgba(104,166,255,.22);--hl-p:rgba(244,124,170,.22);}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
@@ -48,8 +49,32 @@ main{max-width:1120px;margin:0 auto;padding:8px 20px 80px;display:grid;grid-temp
 @media (min-width:680px){main{grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:8px 16px 80px}.gk.he{font-size:calc(1.6rem*var(--fs))}}
 @media (min-width:1000px){main{grid-template-columns:minmax(0,640px) 380px;gap:40px;padding:8px 20px 80px;justify-content:space-between}.gk.he{font-size:calc(1.75rem*var(--fs))}}
 .verse{display:grid;grid-template-columns:2.6rem minmax(0,1fr);padding:18px 0;border-bottom:1px solid var(--line)}
-.vn{font:600 .8rem var(--sans);color:var(--lapis);padding-top:.6rem}
+.vn{font:600 .8rem var(--sans);color:var(--lapis);padding-top:.6rem;cursor:pointer;user-select:none;border-radius:6px;align-self:start;padding-bottom:4px}
+.vn:hover{background:var(--wash2)}
+.vn .ndot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--lapis);margin-left:3px;vertical-align:middle}
 .vn small{display:block;font-weight:400;color:var(--muted);font-size:.68rem;margin-top:2px}
+.vbody{border-radius:8px;transition:background-color .15s}
+.verse[data-hl="y"] .vbody{background:var(--hl-y);padding:6px 10px;margin:-6px -10px}
+.verse[data-hl="g"] .vbody{background:var(--hl-g);padding:6px 10px;margin:-6px -10px}
+.verse[data-hl="b"] .vbody{background:var(--hl-b);padding:6px 10px;margin:-6px -10px}
+.verse[data-hl="p"] .vbody{background:var(--hl-p);padding:6px 10px;margin:-6px -10px}
+.verse.ul .ko,.verse.ul .en{text-decoration:underline;text-decoration-color:var(--lapis);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.vnote{margin-top:8px;padding:8px 11px;border-left:3px solid var(--lapis);background:var(--sheet);border-radius:0 8px 8px 0;font-size:.88rem;line-height:1.65;color:var(--ink);white-space:pre-wrap;cursor:pointer}
+.vnote:hover{background:var(--wash2)}
+.vbar{margin-top:10px;padding:8px 10px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sw{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);cursor:pointer;padding:0;flex:none}
+.sw[data-c="y"]{background:#FDE047}.sw[data-c="g"]{background:#86EFAC}.sw[data-c="b"]{background:#93C5FD}.sw[data-c="p"]{background:#F9A8D4}
+.sw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
+.vbtn{font:500 .8rem var(--sans);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.vbtn:hover{background:var(--wash2)}
+.vbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.vbar .sp{flex:1}
+.vmemo{width:100%;margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.vmemo textarea{width:100%;min-height:74px;font:.92rem var(--sans);padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical;line-height:1.6}
+.vmemo textarea:focus{outline:2px solid var(--lapis);outline-offset:0}
+.vmemo .mrow{display:flex;gap:6px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--paper);font:500 .86rem var(--sans);padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:40;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .gk{font-family:var(--serif);font-size:calc(1.5rem*var(--fs));line-height:1.75}
 .gk.he{font-family:var(--heb);font-size:calc(1.75rem*var(--fs));line-height:2;direction:rtl;text-align:right}
 .en{font-family:var(--serif);font-size:calc(1.05rem*var(--fs));line-height:1.7;color:var(--muted);margin-top:6px}
@@ -201,6 +226,7 @@ footer p{max-width:640px}
 <footer><p>헬라어 본문 SBL Greek New Testament (Society of Biblical Literature, Logos Bible Software, CC BY 4.0). 히브리어 본문 Westminster Leningrad Codex (퍼블릭 도메인). 영어 Berean Standard Bible (퍼블릭 도메인). 한국어 성경전서 개역한글판 (대한성서공회, 1961, 저작재산권 보호기간 만료). 단어 정렬 Biblica / Clear Bible Alignments, 헬라어 문법 Clear Bible Macula Greek (CC BY 4.0). 히브리어 문법과 음역, 사전 STEPBible.org TAHOT, TBESH, TBESG (CC BY). 헬라어 사전 뜻풀이 Abbott-Smith. 글꼴 Gentium Book Plus, Noto Serif Hebrew, IBM Plex Sans KR (SIL Open Font License).</p></footer>
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-label="성경 선택"><div class="pk" id="pk"></div></div>
 <div class="picker" id="search" role="dialog" aria-modal="true" aria-label="검색"><div class="pk" id="sk"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 let PT=[];
 const BOOKS=["창세기","출애굽기","레위기","민수기","신명기","여호수아","사사기","룻기","사무엘상","사무엘하","열왕기상","열왕기하","역대상","역대하","에스라","느헤미야","에스더","욥기","시편","잠언","전도서","아가","이사야","예레미야","예레미야애가","에스겔","다니엘","호세아","요엘","아모스","오바댜","요나","미가","나훔","하박국","스바냐","학개","스가랴","말라기","마태복음","마가복음","누가복음","요한복음","사도행전","로마서","고린도전서","고린도후서","갈라디아서","에베소서","빌립보서","골로새서","데살로니가전서","데살로니가후서","디모데전서","디모데후서","디도서","빌레몬서","히브리서","야고보서","베드로전서","베드로후서","요한일서","요한이서","요한삼서","유다서","요한계시록"];
@@ -320,7 +346,7 @@ async function go(b,c,focus){
     else if(focus&&focus.fromHeb){const f=lxxFind(lbk,c,0);if(f)c=f[0];focus=null}
   }
   const CL=chaps(b);if(!CL.includes(c))c=CL.reduce((a,x)=>Math.abs(x-c)<Math.abs(a-c)?x:a,CL[0]);
-  state.b=b;state.c=c;state.cp=cp;state.sel=null;closePanel(true);applyLxxBtn();
+  state.b=b;state.c=c;state.cp=cp;state.sel=null;state.vbar=null;state.vbarMemo=false;closePanel(true);applyLxxBtn();
   try{localStorage.setItem('ob-pos',JSON.stringify({b,c}))}catch(e){}
   const unit=b===19?'편':'장',lx=cp==='lxx'?' (70인경)':'';
   $('title').innerHTML=`<span class="tl">${BOOKS[b-1]}</span><span class="ts">${BOOKS[b-1].length>4?KO_AB[b-1]:BOOKS[b-1]}</span>`;$('title').setAttribute('aria-label',`${BOOKS[b-1]}${lx}, 다른 책 고르기`);
@@ -372,6 +398,61 @@ function esvFor(vn){
 const esvBanner=()=>useESV()&&state.esvErr?'<div class="esv-note">ESV 본문을 불러오지 못했습니다. 인터넷 연결이나 설정의 ESV API 키를 확인해 주세요. 상단 <b>ESV</b> 단추를 누르면 오프라인 <b>BSB</b>로 전환됩니다.</div>':'';
 const esvCredit=()=>useESV()&&state.esv&&!state.esvErr?'<div class="src" style="padding:12px 0 0">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway.</div>':'';
 const nextHTML=()=>esvCredit()+`<div class="next"><button class="pill" data-go="-1"${isFirst()?' hidden':''}>‹ 이전 장</button><button class="pill" data-go="1"${isLast()?' hidden':''}>다음 장 ›</button></div>`;
+let NOTES={};
+try{NOTES=JSON.parse(localStorage.getItem('ob-notes')||'{}')||{}}catch(e){NOTES={}}
+const saveNotes=()=>{try{localStorage.setItem('ob-notes',JSON.stringify(NOTES))}catch(e){}};
+const vKey=(b,c,vn)=>b+':'+c+':'+(Array.isArray(vn)?vn[0]:vn);
+function setNote(k,patch){
+  const cur=Object.assign({},NOTES[k]||{},patch);
+  if(!cur.hl)delete cur.hl;
+  if(!cur.ul)delete cur.ul;
+  if(!cur.memo||!cur.memo.trim())delete cur.memo;else cur.memo=cur.memo.trim();
+  if(!cur.hl&&!cur.ul&&!cur.memo)delete NOTES[k];else NOTES[k]=cur;
+  saveNotes();
+}
+let toastT=null;
+function toast(msg){
+  const el=$('toast');if(!el)return;
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),1800);
+}
+function vbarHTML(vk){
+  if(state.vbar!==vk)return'';
+  const n=NOTES[vk]||{};
+  const sw=['y','g','b','p'].map((c,i)=>`<button class="sw" data-vhl="${c}" aria-pressed="${n.hl===c}" aria-label="${['노랑','초록','파랑','분홍'][i]} 하이라이트"></button>`).join('');
+  const memoBox=state.vbarMemo?`<div class="vmemo"><textarea id="vmemo-in" placeholder="이 구절에 대한 묵상이나 설교 메모를 적어 보세요…">${esc(n.memo||'')}</textarea><div class="mrow">${n.memo?'<button class="vbtn" data-vact="mdel">메모 삭제</button>':''}<button class="vbtn" data-vact="msave" style="background:var(--ink);color:var(--paper);border-color:var(--ink)">저장</button></div></div>`:'';
+  return `<div class="vbar" data-vbar="${vk}">${sw}<button class="vbtn" data-vact="ul" aria-pressed="${!!n.ul}">밑줄</button><button class="vbtn" data-vact="memo" aria-pressed="${!!(state.vbarMemo||n.memo)}">메모</button><button class="vbtn" data-vact="copy">복사</button><div class="sp"></div><button class="vbtn" data-vact="close" aria-label="닫기">×</button>${memoBox}</div>`;
+}
+function copyText(str,label){
+  const ok=()=>toast((label?label+' ':'')+'복사됨 ✓');
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(str).then(ok).catch(()=>fallbackCopy(str,ok));
+  else fallbackCopy(str,ok);
+}
+function fallbackCopy(str,cb){
+  const ta=document.createElement('textarea');ta.value=str;ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb()}catch(e){}
+  ta.remove();
+}
+function copyVerse(sec){
+  if(!sec)return;
+  const b=state.b,c=state.c,lab=sec.dataset.vlab||'';
+  const refKo=`${BOOKS[b-1]} ${c}:${lab}`;
+  const refEn=`${ESV_BOOKS[b-1]} ${c}:${lab}`;
+  const koEl=opts.ko?sec.querySelector('.ko'):null;
+  const enEl=opts.en?sec.querySelector('.en'):null;
+  const gkEl=opts.orig?sec.querySelector('.gk'):null;
+  const koT=koEl?koEl.textContent.replace(/\s+/g,' ').trim():'';
+  const enT=enEl?enEl.textContent.replace(/\s+/g,' ').trim():'';
+  const gkT=gkEl?gkEl.textContent.replace(/\s+/g,' ').trim():'';
+  const kVer=koLabel(opts.koVer),eVer=useESV()?'ESV':'BSB';
+  let out='';
+  if(koT&&enT)out=`${refKo} (${kVer})\n${koT}\n\n${refEn} (${eVer})\n${enT}`;
+  else if(koT)out=`${koT} (${refKo}, ${kVer})`;
+  else if(enT)out=`${enT} (${refEn}, ${eVer})`;
+  else if(gkT)out=`${gkT} (${refKo})`;
+  else return;
+  copyText(out,refKo);
+}
 function render(){
   if(state.cp==='lxx')return renderLXX();
   const ot=isOT(state.b);const V=state.ch;const gp={},ge={};const isEsv=useESV();
@@ -386,7 +467,10 @@ function render(){
     else{eng.forEach((t,ti)=>{if(t[2]>=0)(ge[t[2]]??=[]).push([vi,ti]);
       en+=`<span class="e" data-e="${vi}.${ti}"${t[1]&2?'':' tabindex="0"'}>${esc(t[0])}</span>`+(t[1]&1?'':' ')})}
     const lab=(Array.isArray(vn)?vn:[vn]).map(x=>x===0?'표제':x).join(', ');
-    h+=`<section class="verse"><div class="vn">${lab}${hl?`<small>히 ${hl}</small>`:''}</div><div><div class="gk${ot?' he':''}" lang="${ot?'he':'grc'}">${gk}</div>${en?`<div class="en" lang="en">${en}</div>`:''}${koFor(vn)}</div></section>`;
+    const vk=vKey(state.b,state.c,vn),n=NOTES[vk]||{};
+    const dot=n.memo?'<span class="ndot" title="메모 있음"></span>':'';
+    const noteHTML=n.memo&&state.vbar!==vk?`<div class="vnote" data-vmemo="${vk}">${esc(n.memo)}</div>`:'';
+    h+=`<section class="verse${n.ul?' ul':''}" data-vk="${vk}" data-vlab="${esc(lab)}"${n.hl?` data-hl="${n.hl}"`:''}><div class="vn" data-vn="${vk}" tabindex="0" title="눌러서 복사 · 하이라이트 · 밑줄 · 메모">${lab}${dot}${hl?`<small>히 ${hl}</small>`:''}</div><div><div class="vbody"><div class="gk${ot?' he':''}" lang="${ot?'he':'grc'}">${gk}</div>${en?`<div class="en" lang="en">${en}</div>`:''}${koFor(vn)}</div>${noteHTML}${vbarHTML(vk)}</div></section>`;
   });
   text.innerHTML=h+nextHTML();state.gp=gp;state.ge=ge;
 }
@@ -407,7 +491,12 @@ function renderLXX(){
     const ko=K?er.map(([x,y])=>(K[String(x)]||{})[String(y)]).filter(t=>t&&t!=='(없음)').join(' '):'';
     const same=er.length===1&&er[0][0]===c&&String(er[0][1])===lab;
     const sm=!er.length?'<small>70인경에만</small>':same?'':`<small>영·한 ${er.map(([x,y])=>(x===c?'':x+':')+(y===0?'표제':y)).join(', ')}</small>`;
-    h+=`<section class="verse"><div class="vn">${esc(lab==='0'?'서언':lab)}${sm}</div><div><div class="gk" lang="grc">${gk}</div>${en?`<div class="en" lang="en">${en}</div>`:''}${ko?`<div class="ko" lang="ko">${esc(ko)}</div>`:''}</div></section>`});
+    const vk=er.length?vKey(state.b,er[0][0],er[0][1]):vKey(state.b,c,lab);
+    const n=NOTES[vk]||{};
+    const dot=n.memo?'<span class="ndot" title="메모 있음"></span>':'';
+    const vlab=lab==='0'?'서언':lab;
+    const noteHTML=n.memo&&state.vbar!==vk?`<div class="vnote" data-vmemo="${vk}">${esc(n.memo)}</div>`:'';
+    h+=`<section class="verse${n.ul?' ul':''}" data-vk="${vk}" data-vlab="${esc(vlab)}"${n.hl?` data-hl="${n.hl}"`:''}><div class="vn" data-vn="${vk}" tabindex="0" title="눌러서 복사 · 하이라이트 · 밑줄 · 메모">${esc(vlab)}${dot}${sm}</div><div><div class="vbody"><div class="gk" lang="grc">${gk}</div>${en?`<div class="en" lang="en">${en}</div>`:''}${ko?`<div class="ko" lang="ko">${esc(ko)}</div>`:''}</div>${noteHTML}${vbarHTML(vk)}</div></section>`});
   text.innerHTML=h+nextHTML();state.gp={};state.ge={};state.w2x=w2x;state.x2w=x2w;
 }
 function lxHL(vi,wi){wEl(vi,wi)?.classList.add('on');for(const k of state.w2x?.[vi+'.'+wi]||[])text.querySelector(`[data-x="${k}"]`)?.classList.add('on')}
@@ -601,6 +690,24 @@ function openPanel(){panel.classList.add('open');
 function closePanel(silent){panel.classList.remove('open');document.body.classList.remove('sheet');clearHL();state.sel=null;panel.innerHTML=emptyHTML}
 function act(t){
   if(t.closest('.close')){closePanel();return}
+  const vn=t.closest('[data-vn]');
+  if(vn){const k=vn.dataset.vn;const y=scrollY;
+    if(state.vbar===k){state.vbar=null;state.vbarMemo=false}else{state.vbar=k;state.vbarMemo=false}
+    render();scrollTo(0,y);return}
+  const vm=t.closest('[data-vmemo]');
+  if(vm){const y=scrollY;state.vbar=vm.dataset.vmemo;state.vbarMemo=true;render();scrollTo(0,y);setTimeout(()=>$('vmemo-in')?.focus(),20);return}
+  const vhl=t.closest('[data-vhl]');
+  if(vhl&&state.vbar){const k=state.vbar,c=vhl.dataset.vhl,cur=(NOTES[k]||{}).hl,y=scrollY;
+    setNote(k,{hl:cur===c?'':c});render();scrollTo(0,y);return}
+  const va=t.closest('[data-vact]');
+  if(va&&state.vbar){const a=va.dataset.vact,k=state.vbar,y=scrollY;
+    if(a==='ul'){setNote(k,{ul:!(NOTES[k]||{}).ul});render();scrollTo(0,y);return}
+    if(a==='memo'){state.vbarMemo=!state.vbarMemo;render();scrollTo(0,y);if(state.vbarMemo)setTimeout(()=>$('vmemo-in')?.focus(),20);return}
+    if(a==='msave'){const val=$('vmemo-in')?.value||'';setNote(k,{memo:val});state.vbarMemo=false;render();scrollTo(0,y);toast('메모 저장됨 ✓');return}
+    if(a==='mdel'){setNote(k,{memo:''});state.vbarMemo=false;render();scrollTo(0,y);toast('메모 삭제됨');return}
+    if(a==='copy'){copyVerse(va.closest('section.verse'));return}
+    if(a==='close'){state.vbar=null;state.vbarMemo=false;render();scrollTo(0,y);return}}
+  if(t.closest('.vbar'))return;
   const gx=t.closest('[data-gx]');if(gx){const d=gx.nextElementSibling,o=d.hidden;d.hidden=!o;gx.classList.toggle('open',o);gx.setAttribute('aria-expanded',o);if(o){const pr=panel.getBoundingClientRect(),dr=d.getBoundingClientRect();if(dr.bottom>pr.bottom)panel.scrollBy({top:dr.bottom-pr.bottom+12,behavior:'smooth'})}return}
   const cc=t.closest('[data-conc]');if(cc){openConc(state.cp||(isOT(state.b)?'ot':'nt'),cc.dataset.conc);return}
   const gb=t.closest('[data-go]');if(gb){step(+gb.dataset.go);return}
@@ -624,8 +731,34 @@ function act(t){
     select(list,0,ee);}
 }
 text.addEventListener('click',e=>act(e.target));panel.addEventListener('click',e=>act(e.target));
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-w],[data-e],[data-gx]')){e.preventDefault();act(e.target)}
-  if(e.key==='Escape'){if($('search').classList.contains('open'))closeSearch();else if($('picker').classList.contains('open'))closePicker();else closePanel()}});
+// 본문 드래그 복사 시에도 설교용 구절 출처를 자동으로 붙여 줌
+text.addEventListener('copy',e=>{
+  if(document.activeElement&&document.activeElement.matches('textarea,input'))return;
+  const sel=window.getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return;
+  const raw=sel.toString().trim();if(!raw)return;
+  const rng=sel.getRangeAt(0);
+  const secs=[...text.querySelectorAll('section.verse[data-vk]')].filter(s=>rng.intersectsNode(s));
+  if(!secs.length)return;
+  const nums=secs.map(s=>s.dataset.vlab).filter(Boolean);
+  let vref='';
+  if(nums.length===1)vref=nums[0];
+  else{
+    const ints=nums.map(x=>/^\d+$/.test(x)?+x:NaN);
+    const seq=ints.every((n,i)=>!Number.isNaN(n)&&(i===0||n===ints[i-1]+1));
+    vref=seq?`${ints[0]}-${ints[ints.length-1]}`:nums.join(', ');
+  }
+  const vers=[];
+  if(opts.ko)vers.push(koLabel(opts.koVer));
+  if(opts.en)vers.push(useESV()?'ESV':'BSB');
+  const ref=`${BOOKS[state.b-1]} ${state.c}:${vref}`;
+  const tag=vers.length?` (${ref}, ${vers.join(' · ')})`:` (${ref})`;
+  const cleaned=raw.replace(/\n{3,}/g,'\n\n');
+  if(e.clipboardData){e.clipboardData.setData('text/plain',cleaned+'\n— '+ref+(vers.length?` (${vers.join(' · ')})`:''));e.preventDefault();toast(ref+' 복사됨 ✓')}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='vmemo-in'&&(e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();text.querySelector('[data-vact="msave"]')?.click();return}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-w],[data-e],[data-gx],[data-vn]')){e.preventDefault();act(e.target)}
+  if(e.key==='Escape'){if($('search').classList.contains('open'))closeSearch();else if($('picker').classList.contains('open'))closePicker();else if(state.vbar){const y=scrollY;state.vbar=null;state.vbarMemo=false;render();scrollTo(0,y)}else closePanel()}});
 $('prev').onclick=()=>step(-1);$('nextb').onclick=()=>step(1);
 const to=$('tgOr'),tg=$('tgEn'),tk=$('tgKo');
 const koLabel=v=>v==='krv'?'개역한글':(KO_PRIV[v]?.label||'한국어');
@@ -702,10 +835,28 @@ $('tgLx').onclick=()=>{const b=state.b;
     const v=state.ch&&state.ch.find(x=>erOf(x,state.c).length);opts.lxx=false;saveOpts();go(b,v?erOf(v,state.c)[0][0]:state.c)}
   else{opts.lxx=true;saveOpts();go(b,state.c,{fromHeb:true})}};
 // picker
-let pk={t:'ot',book:null};
-function openPicker(atChap){pk={t:isOT(state.b)?'ot':'nt',book:atChap===true?state.b:null};drawPicker();$('picker').classList.add('open');document.body.style.overflow='hidden'}
+let pk={t:'ot',book:null,notes:false};
+function openPicker(atChap){pk={t:isOT(state.b)?'ot':'nt',book:atChap===true?state.b:null,notes:false};drawPicker();$('picker').classList.add('open');document.body.style.overflow='hidden'}
 function closePicker(){$('picker').classList.remove('open');document.body.style.overflow=''}
+function sortedNotes(){
+  return Object.entries(NOTES).map(([k,n])=>{const [b,c,v]=k.split(':').map(Number);return{k,b,c,v,n}})
+    .filter(x=>x.b>=1&&x.b<=66).sort((a,b)=>a.b-b.b||a.c-b.c||a.v-b.v);
+}
 function drawPicker(){
+  if(pk.notes){
+    const list=sortedNotes();
+    const hlNames={y:'노랑',g:'초록',b:'파랑',p:'분홍'};
+    let h=`<div class="pkhead"><h2>내 묵상 (${list.length})</h2><button class="pill" data-pk="nback">돌아가기</button><button class="close" style="position:static;display:block" data-pk="close" aria-label="닫기">×</button></div>`;
+    if(!list.length)h+=`<div class="hint">아직 저장된 하이라이트·밑줄·메모가 없습니다.<br>성경 본문에서 <b>절 번호</b>를 누르면 하이라이트, 밑줄, 메모, 구절 복사를 바로 쓸 수 있습니다.</div>`;
+    else h+=list.map(({k,b,c,v,n})=>{
+      const tags=[];
+      if(n.hl)tags.push(`<span class="tag" style="background:var(--hl-${n.hl});color:var(--ink)">${hlNames[n.hl]||'형광펜'}</span>`);
+      if(n.ul)tags.push(`<span class="tag">밑줄</span>`);
+      if(n.memo)tags.push(`<span class="tag">메모</span>`);
+      return `<div class="hit" data-njump="${b}.${c}.${v}"><div class="href" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${BOOKS[b-1]} ${c}:${v===0?'표제':v} ${tags.join('')}</div>${n.memo?`<div class="ko" style="margin-top:4px;white-space:pre-wrap">${esc(n.memo)}</div>`:''}</div>`;
+    }).join('');
+    $('pk').innerHTML=h;return;
+  }
   let h=`<div class="pkhead"><h2>${pk.book?BOOKS[pk.book-1]:'성경 선택'}</h2>${pk.book?'<button class="pill" data-pk="back">책 목록</button>':''}<button class="close" style="position:static;display:block" data-pk="close" aria-label="닫기">×</button></div>`;
   if(!pk.book){
     h+=`<input class="sq" id="pkref" type="search" enterkeyhint="go" autocomplete="off" placeholder="구절로 바로 가기 (예: 사 1:2, 요 3:16, 시 23)"><div id="pkgo"></div>`;
@@ -715,6 +866,8 @@ function drawPicker(){
   }else{let g='';for(const c of chaps(pk.book))g+=`<button data-cp="${c}" class="${pk.book===state.b&&c===state.c?'sel':''}">${c}</button>`;h+=`<div class="grid ch">${g}</div>`}
   h+=`<div class="opts">글자 크기 <span class="fsz"><button class="toggle" data-pk="fs-" aria-label="글자 작게">가−</button><span>${Math.round(opts.fs*100)}%</span><button class="toggle" data-pk="fs+" aria-label="글자 크게">가+</button></span>
     <span style="width:12px"></span>히브리어 강세 부호 <button class="toggle" data-pk="cant" aria-pressed="${opts.cant}">${opts.cant?'표시':'숨김'}</button></div>`;
+  const nl=sortedNotes(),mc=nl.filter(x=>x.n.memo).length,hc=nl.filter(x=>x.n.hl||x.n.ul).length;
+  h+=`<div class="opts off"><div class="offtxt"><b>묵상 · 하이라이트 · 메모</b><span>${nl.length?`표시 ${hc}절 · 메모 ${mc}개가 이 기기에 저장되어 있습니다. 본문에서 절 번호를 누르면 복사·하이라이트·밑줄·메모를 쓸 수 있습니다.`:'본문에서 절 번호를 누르면 설교용 구절 복사, 하이라이트, 밑줄, 메모를 쓸 수 있습니다.'}</span></div><button class="pill" data-pk="nview">모아 보기 (${nl.length})</button>${nl.length?'<button class="pill" data-pk="nexp">백업</button>':''}<button class="pill" data-pk="nimp">불러오기</button><input type="file" id="notefile" accept=".json,application/json" hidden></div>`;
   h+=`<div class="opts off"><div class="offtxt"><b>인터넷 없이 보기</b><span id="offst">저장 상태를 확인하는 중…</span></div><button class="pill" data-pk="dl" id="dlbtn" hidden>전체 저장 (약 20MB)</button>${installEvt?'<button class="pill" data-pk="install">앱으로 설치</button>':''}</div>`;
   if('caches' in window)h+=`<div class="opts off"><div class="offtxt"><b>70인경 (랄프스판 · 이 기기 전용)</b><span id="lxst">${LXXM?'이 기기에 저장되어 있습니다. 구약을 볼 때 위쪽 <b style="display:inline">LXX</b> 단추로 히브리어와 70인경을 바꿀 수 있습니다.':'자료 파일(원어성경_70인경.json.gz)을 불러오면 구약을 70인경으로도 볼 수 있습니다.'}</span>${LXXM?`<span style="display:block;font-size:.75rem;margin-top:6px">${esc(LXXM.credit||'')}</span>`:''}</div><button class="pill" data-pk="lxin">${LXXM?'다시 불러오기':'70인경 자료 불러오기'}</button>${LXXM?'<button class="pill" data-pk="lxdel">지우기</button>':''}<input type="file" id="lxfile" hidden></div>`;
   const ek=esvKey();
@@ -863,7 +1016,7 @@ async function importKoPriv(id,file){
 }
 async function saveESVKey(){
   const inp=$('esvkey'),st=$('esvst');if(!inp)return;
-  const k=inp.value.trim();
+  const k=inp.value.trim().replace(/^Authorization:\s*/i,'').replace(/^Token\s+/i,'').trim();
   if(!k){if(st)st.textContent='API 키를 입력해 주세요.';return}
   try{localStorage.setItem('ob-esv-key',k)}catch(e){}
   esvCache={};opts.en=true;opts.enVer='esv';saveOpts();applyOpts();drawPicker();
@@ -874,7 +1027,20 @@ function pkRefGo(){const r=parseRef($('pkref')?.value||'');if(!r)return false;cl
 $('pk').addEventListener('input',e=>{if(e.target.id!=='pkref')return;const r=parseRef(e.target.value),el=$('pkgo');
   el.innerHTML=r?`<button class="gotoref" data-pk="refgo">→ ${BOOKS[r.b-1]} ${r.c}${r.b===19?'편':'장'}${r.v?' '+r.v+'절':''} 열기</button>`:(e.target.value.trim()?'<div class="hint" style="margin:-6px 0 12px">책 이름과 장(절)을 함께 써 주세요. 예: 사 1:2, 이사야 1장 2절</div>':'')});
 $('pk').addEventListener('keydown',e=>{if(e.target.id==='pkref'&&e.key==='Enter'){e.preventDefault();pkRefGo()}else if(e.target.id==='esvkey'&&e.key==='Enter'){e.preventDefault();saveESVKey()}});
-$('pk').addEventListener('change',e=>{if(e.target.id==='lxfile'&&e.target.files[0])importLXX(e.target.files[0]);else if(e.target.dataset.kofile&&e.target.files[0])importKoPriv(e.target.dataset.kofile,e.target.files[0])});
+$('pk').addEventListener('change',e=>{
+  if(e.target.id==='lxfile'&&e.target.files[0])importLXX(e.target.files[0]);
+  else if(e.target.dataset.kofile&&e.target.files[0])importKoPriv(e.target.dataset.kofile,e.target.files[0]);
+  else if(e.target.id==='notefile'&&e.target.files[0]){
+    e.target.files[0].text().then(t=>{
+      const d=JSON.parse(t.replace(/^\uFEFF/,''));
+      const src=d&&d.notes&&typeof d.notes==='object'?d.notes:d;
+      if(!src||typeof src!=='object'||Array.isArray(src))throw 0;
+      let cnt=0;
+      for(const k in src){if(/^\d+:\d+:\d+$/.test(k)&&src[k]&&typeof src[k]==='object'){NOTES[k]=Object.assign({},NOTES[k]||{},src[k]);cnt++}}
+      saveNotes();drawPicker();if(state.ch)render();toast(`묵상 ${cnt}절을 불러왔습니다 ✓`);
+    }).catch(()=>toast('묵상 백업 JSON 파일을 읽지 못했습니다.'));
+  }
+});
 // 폴드를 접거나 펼쳐 화면 폭이 바뀌면 패널 배치를 다시 맞춤
 matchMedia(WIDE).addEventListener('change',e=>{if(e.matches)document.body.classList.remove('sheet');else if(state.sel)openPanel()});
 $('title').onclick=()=>openPicker();$('chap').onclick=()=>openPicker(true);$('sbtn').onclick=()=>openSearch();
@@ -883,8 +1049,14 @@ $('pk').addEventListener('click',e=>{const t=e.target;
   const kd=t.closest('[data-kodel]')?.dataset.kodel;
   if(kd&&KO_PRIV[kd]){if(!confirm(`이 기기에서 ${KO_PRIV[kd].full} 자료를 지울까요? JSON 파일이 있으면 언제든 다시 불러올 수 있습니다.`))return;
     caches.delete(KO_PRIV[kd].cache).then(async()=>{KOM[kd]=null;if(opts.koVer===kd)opts.koVer=availKo()[0];saveOpts();resetKoPriv(kd);drawPicker();if(state.ch&&opts.ko){try{state.ko=await loadKo(state.b)}catch(e){}render()}});return}
+  const nj=t.closest('[data-njump]');if(nj){const [b,c,v]=nj.dataset.njump.split('.').map(Number);closePicker();return go(b,c,{v})}
   const a=t.closest('[data-pk]')?.dataset.pk;
   if(a==='close')return closePicker();if(a==='back'){pk.book=null;return drawPicker()}
+  if(a==='nview'){pk.notes=true;return drawPicker()}
+  if(a==='nback'){pk.notes=false;return drawPicker()}
+  if(a==='nexp'){const blob=new Blob([JSON.stringify({kind:'ob-notes',ver:1,notes:NOTES},null,2)],{type:'application/json'});
+    const u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download='원어성경_묵상.json';el.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('묵상 백업 파일 저장됨 ✓');return}
+  if(a==='nimp')return $('notefile').click();
   if(a==='ot'||a==='nt'){pk.t=a;return drawPicker()}
   if(a==='refgo')return pkRefGo();
   if(a==='dl')return downloadAll();
